@@ -1,0 +1,46 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ma bibliothèque R</title>
+<style>
+body{font:14px Arial,sans-serif;padding:14px;color:#222}h2{color:#205d4b;margin:0 0 5px}
+input,select{width:100%;box-sizing:border-box;padding:9px;margin:7px 0;border:1px solid #bbb;border-radius:7px}
+.card{border:1px solid #ddd;border-radius:8px;padding:10px;margin:9px 0}.card h3{margin:0 0 6px;color:#205d4b;font-size:15px}
+pre{white-space:pre-wrap;background:#f4f6f5;padding:8px;border-radius:6px;font-size:12px}
+button{background:#205d4b;color:white;border:0;border-radius:6px;padding:7px 10px}
+small{color:#666}
+</style></head><body>
+<h2>Ma bibliothèque R</h2><small>Recherche une commande, comprends-la et copie-la.</small>
+<input id="q" placeholder="Rechercher : moyenne, sd, histogramme…">
+<select id="cat"><option value="">Toutes les catégories</option><option>Statistiques à une variable</option><option>Effectifs et fréquences</option><option>Graphiques</option><option>Statistiques à deux variables</option><option>Régression</option><option>Calculs et arrondis</option></select>
+<div id="out"></div>
+<script>
+const data=[
+["Statistiques à une variable","mean(x)","Calcule la moyenne arithmétique.","mean(c(2,4,6))","Résultat : 4","Somme des valeurs divisée par leur nombre."],
+["Statistiques à une variable","median(x)","Calcule la médiane.","median(c(2,4,9))","Résultat : 4","Valeur centrale après classement."],
+["Statistiques à une variable","var(x)","Calcule la variance d'échantillon (R divise par n−1).","var(c(2,4,6))","Résultat : 4","Attention : certains cours utilisent une division par N."],
+["Statistiques à une variable","sd(x)","Calcule l'écart-type d'échantillon.","sd(c(2,4,6))","Résultat : 2","Racine carrée de la variance."],
+["Statistiques à une variable","min(x) / max(x)","Donne la plus petite / la plus grande valeur.","min(x)\nmax(x)","Minimum / maximum","Repère les bornes de la série."],
+["Statistiques à une variable","length(x)","Compte le nombre de valeurs.","length(c(2,4,6))","Résultat : 3","Donne l'effectif total si chaque observation est une valeur."],
+["Effectifs et fréquences","table(x)","Construit le tableau des effectifs.","table(c('A','B','A'))","A: 2 ; B: 1","Compte les occurrences de chaque modalité."],
+["Effectifs et fréquences","prop.table(table(x))","Transforme les effectifs en fréquences relatives.","prop.table(table(c('A','B','A')))","A: 0,67 ; B: 0,33","Multiplier par 100 pour obtenir les pourcentages."],
+["Effectifs et fréquences","cumsum(table(x))","Calcule les effectifs cumulés.","cumsum(table(c(1,2,2,3)))","1 ; 3 ; 4","Le cumul suit l'ordre des modalités."],
+["Graphiques","barplot(table(x))","Trace un diagramme en bâtons.","barplot(table(c('A','B','A')))","Un diagramme s'affiche.","Adapté aux variables qualitatives ou discrètes."],
+["Graphiques","hist(x)","Trace un histogramme.","hist(c(2,3,3,5,7,8))","Un histogramme s'affiche.","Adapté aux variables quantitatives."],
+["Graphiques","boxplot(x)","Trace une boîte à moustaches.","boxplot(c(2,3,4,5,10))","Une boîte s'affiche.","Visualise médiane, quartiles et valeurs atypiques potentielles."],
+["Statistiques à deux variables","cov(x,y)","Calcule la covariance (division par n−1 dans R).","cov(c(1,2,3),c(2,4,6))","Résultat : 2","Le signe indique le sens de variation commune."],
+["Statistiques à deux variables","cor(x,y)","Calcule la corrélation linéaire de Pearson.","cor(c(1,2,3),c(2,4,6))","Résultat : 1","Coefficient compris entre −1 et 1."],
+["Statistiques à deux variables","plot(x,y)","Représente le nuage de points.","plot(c(1,2,3),c(2,4,6))","Un nuage de points s'affiche.","Chaque point représente un couple (xᵢ,yᵢ)."],
+["Régression","lm(y ~ x)","Ajuste une droite de régression de y en fonction de x.","modele <- lm(y ~ x)","Un modèle linéaire est créé.","La variable à expliquer est à gauche du tilde."],
+["Régression","coef(modele)","Affiche les coefficients estimés.","coef(modele)","Intercept et pente","L'intercept est l'ordonnée à l'origine."],
+["Régression","summary(modele)","Affiche le résumé du modèle, dont R².","summary(modele)","Résumé statistique","R² indique la part de variabilité expliquée par le modèle."],
+["Calculs et arrondis","round(x,2)","Arrondit à deux décimales.","round(3.14159,2)","Résultat : 3.14","Garde la précision complète pour les calculs intermédiaires."],
+["Calculs et arrondis","sqrt(x)","Calcule la racine carrée.","sqrt(9)","Résultat : 3","Sert notamment à obtenir l'écart-type à partir de la variance."]
+];
+const q=document.getElementById('q'),cat=document.getElementById('cat'),out=document.getElementById('out');
+function show(){out.innerHTML='';let s=q.value.toLowerCase();let rows=data.filter(a=>(!cat.value||a[0]===cat.value)&&a.join(' ').toLowerCase().includes(s));
+if(!rows.length){out.textContent='Aucun résultat.';return;}
+rows.forEach(a=>{let d=document.createElement('div');d.className='card';let h=document.createElement('h3');h.textContent=a[1];d.append(h);
+[a[2]].forEach(t=>{let p=document.createElement('p');p.textContent=t;d.append(p)});
+let pre=document.createElement('pre');pre.textContent=a[3];d.append(pre);
+let p=document.createElement('p');p.textContent=a[4]+' — À retenir : '+a[5];d.append(p);
+let b=document.createElement('button');b.textContent='Copier la commande';b.onclick=()=>navigator.clipboard.writeText(a[1]);d.append(b);out.append(d);});}
+q.addEventListener('input',show);cat.addEventListener('change',show);show();
+</script></body></html>
